@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#60BB86FC">
-    <item android:id="@android:id/mask">
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
-            <corners android:radius="22dp" />
-        </shape>
-    </item>
+    android:color="#33D0BCFF">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#2C2C2C" />
-            <corners android:radius="22dp" />
+            <gradient
+                android:startColor="#4A3A72"
+                android:centerColor="#352B52"
+                android:endColor="#2B2930"
+                android:angle="315" />
+            <corners android:radius="28dp" />
+            <stroke android:width="1dp" android:color="#6A5A95" />
         </shape>
     </item>
 </ripple>

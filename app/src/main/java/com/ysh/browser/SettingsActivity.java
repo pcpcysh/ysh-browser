@@ -20,6 +20,11 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
+        android.widget.ImageButton backBtn = findViewById(R.id.backButton);
+        if (backBtn != null) backBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
+
         prefs = getSharedPreferences("browser_prefs", MODE_PRIVATE);
 
         final Switch historySwitch = findViewById(R.id.historySwitch);

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#121212"
+    android:background="@drawable/header_gradient_bg"
     android:padding="10dp">
 
     <LinearLayout
@@ -12,22 +12,33 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="返回"
+            android:src="@drawable/ic_back"
+            android:padding="8dp"
+            android:scaleType="centerInside" />
+
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginLeft="8dp"
             android:text="书签"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="#E0E0E0" />
+            android:textColor="@color/md_on_surface" />
 
         <Button
             android:id="@+id/clearBookmarkButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="清空全部"
-            android:background="@drawable/btn_primary"
-            android:textColor="#000000" />
+            android:background="@drawable/btn_primary" android:backgroundTint="@null"
+            android:textColor="@color/md_on_primary" />
     </LinearLayout>
 
     <ListView

@@ -3,27 +3,24 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="12dp"
-    android:background="?android:attr/selectableItemBackground">
+    android:padding="14dp"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/card_bg">
 
     <TextView
         android:id="@+id/fileName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="16sp"
-        android:textColor="#333" />
+        android:textColor="@color/md_on_surface" />
 
     <TextView
         android:id="@+id/fileSize"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="12sp"
-        android:textColor="#999" />
+        android:textColor="@color/md_on_surface_variant" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#ddd"
-        android:layout_marginTop="8dp" />
+
 
 </LinearLayout>

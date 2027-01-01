@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
+    android:background="@color/md_background"
     android:padding="16dp">
 
     <LinearLayout
@@ -10,14 +10,30 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="设置"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textColor="#E0E0E0"
-            android:layout_marginBottom="24dp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="24dp">
+            <ImageButton
+                android:id="@+id/backButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="返回"
+                android:src="@drawable/ic_back"
+                android:padding="8dp"
+                android:scaleType="centerInside" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:text="设置"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:textColor="@color/md_on_surface" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -33,7 +49,7 @@
                 android:text="搜索引擎"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#BB86FC"
+                android:textColor="@color/md_primary"
                 android:layout_marginBottom="12dp" />
 
             <RadioGroup
@@ -46,25 +62,25 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Google"
-                    android:textColor="#E0E0E0" />
+                    android:textColor="@color/md_on_surface" />
                 <RadioButton
                     android:id="@+id/radioBing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Bing"
-                    android:textColor="#E0E0E0" />
+                    android:textColor="@color/md_on_surface" />
                 <RadioButton
                     android:id="@+id/radioYandex"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Yandex"
-                    android:textColor="#E0E0E0" />
+                    android:textColor="@color/md_on_surface" />
                 <RadioButton
                     android:id="@+id/radioCustomSearch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="自定义"
-                    android:textColor="#E0E0E0" />
+                    android:textColor="@color/md_on_surface" />
             </RadioGroup>
 
             <EditText
@@ -72,8 +88,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="例如: https://www.baidu.com/s?wd="
-                android:textColorHint="#888888"
-                android:textColor="#E0E0E0"
+                android:textColorHint="@color/md_on_surface_variant"
+                android:textColor="@color/md_on_surface"
                 android:background="@drawable/input_bg"
                 android:padding="8dp"
                 android:visibility="gone"
@@ -94,7 +110,7 @@
                 android:text="隐私"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#BB86FC"
+                android:textColor="@color/md_primary"
                 android:layout_marginBottom="12dp" />
 
             <LinearLayout
@@ -114,13 +130,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="无痕模式"
-                        android:textColor="#E0E0E0"
+                        android:textColor="@color/md_on_surface"
                         android:textSize="16sp" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="开启后自动关闭历史和 Cookie"
-                        android:textColor="#888888"
+                        android:textColor="@color/md_on_surface_variant"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -143,7 +159,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="启用历史记录"
-                    android:textColor="#E0E0E0"
+                    android:textColor="@color/md_on_surface"
                     android:textSize="16sp" />
 
                 <Switch
@@ -165,7 +181,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="启用 Cookie 存储"
-                    android:textColor="#E0E0E0"
+                    android:textColor="@color/md_on_surface"
                     android:textSize="16sp" />
 
                 <Switch
@@ -189,7 +205,7 @@
                 android:text="外观"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#BB86FC"
+                android:textColor="@color/md_primary"
                 android:layout_marginBottom="12dp" />
 
             <LinearLayout
@@ -209,13 +225,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="暗黑模式"
-                        android:textColor="#E0E0E0"
+                        android:textColor="@color/md_on_surface"
                         android:textSize="16sp" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="全局深色 + 通知网站使用暗黑主题"
-                        android:textColor="#888888"
+                        android:textColor="@color/md_on_surface_variant"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -232,8 +248,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:text="保存设置"
-            android:background="@drawable/btn_secondary"
-            android:textColor="#000000"
+            android:background="@drawable/btn_secondary" android:backgroundTint="@null"
+            android:textColor="#381E72"
             android:padding="12dp" />
 
     </LinearLayout>

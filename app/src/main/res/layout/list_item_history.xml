@@ -3,8 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="12dp"
-    android:background="?android:attr/selectableItemBackground"
+    android:padding="14dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/card_bg"
     android:gravity="center_vertical">
 
     <LinearLayout
@@ -18,7 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="16sp"
-            android:textColor="#333"
+            android:textColor="@color/md_on_surface"
             android:singleLine="true"
             android:ellipsize="end" />
 
@@ -27,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="12sp"
-            android:textColor="#999"
+            android:textColor="@color/md_on_surface_variant"
             android:singleLine="true"
             android:ellipsize="end" />
 
@@ -36,7 +37,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="10sp"
-            android:textColor="#aaa" />
+            android:textColor="@color/md_outline" />
     </LinearLayout>
 
     <Button
@@ -45,8 +46,8 @@
         android:layout_height="40dp"
         android:text="删除"
         android:focusable="true"
-        android:background="#FF5722"
-        android:textColor="#FFFFFF"
+        android:background="@drawable/btn_danger" android:backgroundTint="@null"
+        android:textColor="#601410"
         android:textSize="12sp" />
 
 </LinearLayout>

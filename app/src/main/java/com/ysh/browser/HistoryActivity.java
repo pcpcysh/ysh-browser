@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,6 +30,10 @@ public class HistoryActivity extends Activity {
 
         ListView listView = findViewById(R.id.historyListView);
         Button clearBtn = findViewById(R.id.clearHistoryButton);
+        ImageButton backBtn = findViewById(R.id.backButton);
+        if (backBtn != null) backBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
         helper = new HistoryHelper(this);
         items = helper.getAll();
 
@@ -39,16 +44,16 @@ public class HistoryActivity extends Activity {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 if (convertView == null) {
-                    convertView = getLayoutInflater().inflate(android.R.layout.simple_list_item_2, parent, false);
+                    convertView = getLayoutInflater().inflate(R.layout.list_item_simple_m3, parent, false);
                 }
-                TextView t1 = convertView.findViewById(android.R.id.text1);
-                TextView t2 = convertView.findViewById(android.R.id.text2);
+                TextView t1 = convertView.findViewById(R.id.titleText);
+                TextView t2 = convertView.findViewById(R.id.subText);
                 HistoryHelper.Item it = items.get(position);
                 t1.setText(it.title);
                 SimpleDateFormat sdf = new SimpleDateFormat("MM-dd HH:mm");
-                t2.setText(it.url + "  " + sdf.format(new Date(it.time)));
-                t1.setTextColor(0xFFE0E0E0);
-                t2.setTextColor(0xFF888888);
+                t2.setText(it.url + "  ·  " + sdf.format(new Date(it.time)));
+                convertView.setAlpha(0f);
+                convertView.animate().alpha(1f).setDuration(180).start();
                 return convertView;
             }
         };

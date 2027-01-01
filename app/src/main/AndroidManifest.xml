@@ -26,6 +26,8 @@
         <activity android:name=".HistoryActivity" android:exported="false" />
         <activity android:name=".BookmarkActivity" android:exported="false" />
         <activity android:name=".TabsActivity" android:exported="false" />
+        <activity android:name=".AboutActivity" android:exported="false" />
+        <activity android:name=".HomeShortcutsActivity" android:exported="false" />
 
     </application>
 

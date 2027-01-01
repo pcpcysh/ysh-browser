@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#8003DAC6">
+    android:color="#60D0BCFF">
     <item>
-        <shape android:shape="oval">
-            <solid android:color="#BB86FC" />
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#D0BCFF"
+                android:endColor="#A8C8FF"
+                android:angle="315" />
+            <corners android:radius="20dp" />
         </shape>
     </item>
 </ripple>

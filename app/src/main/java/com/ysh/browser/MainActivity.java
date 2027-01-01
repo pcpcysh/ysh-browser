@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private FrameLayout webViewContainer;
     private EditText urlEditText;
     private Button tabButton;
+    private android.widget.ProgressBar progressBar;
     private SharedPreferences prefs;
 
     @Override
@@ -39,6 +40,7 @@ public class MainActivity extends Activity {
         Button goButton = findViewById(R.id.goButton);
         Button menuButton = findViewById(R.id.menuButton);
         tabButton = findViewById(R.id.tabButton);
+        progressBar = findViewById(R.id.progressBar);
 
         applyCookieMode();
 
@@ -115,10 +117,30 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
 
+        wv.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                if (progressBar == null) return;
+                if (TabManager.currentIndex >= 0 && TabManager.currentIndex < TabManager.tabs.size()
+                        && TabManager.tabs.get(TabManager.currentIndex).webView == view) {
+                    progressBar.setVisibility(newProgress < 100 ? View.VISIBLE : View.GONE);
+                    progressBar.setProgress(newProgress);
+                }
+            }
+        });
         wv.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String u) {
                 try {
+                    if (u != null && u.startsWith("ysh://edit-home")) {
+                        showAddHomeShortcutDialog();
+                        return true;
+                    }
+                    if (u != null && u.startsWith("ysh://edit-shortcut/")) {
+                        String idxStr = u.substring("ysh://edit-shortcut/".length());
+                        try { showEditHomeShortcutDialog(Integer.parseInt(idxStr)); } catch (Exception ignored) {}
+                        return true;
+                    }
                     if (u.startsWith("http://") || u.startsWith("https://")) {
                         view.loadUrl(u);
                         return true;
@@ -127,6 +149,16 @@ public class MainActivity extends Activity {
                     startActivity(intent);
                 } catch (Exception e) {}
                 return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String u, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, u, favicon);
+                if (progressBar != null && TabManager.currentIndex >= 0 && TabManager.currentIndex < TabManager.tabs.size()
+                        && TabManager.tabs.get(TabManager.currentIndex).webView == view) {
+                    progressBar.setVisibility(View.VISIBLE);
+                    progressBar.setProgress(5);
+                }
             }
 
             @Override
@@ -183,10 +215,30 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
 
+        wv.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                if (progressBar == null) return;
+                if (TabManager.currentIndex >= 0 && TabManager.currentIndex < TabManager.tabs.size()
+                        && TabManager.tabs.get(TabManager.currentIndex).webView == view) {
+                    progressBar.setVisibility(newProgress < 100 ? View.VISIBLE : View.GONE);
+                    progressBar.setProgress(newProgress);
+                }
+            }
+        });
         wv.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String u) {
                 try {
+                    if (u != null && u.startsWith("ysh://edit-home")) {
+                        showAddHomeShortcutDialog();
+                        return true;
+                    }
+                    if (u != null && u.startsWith("ysh://edit-shortcut/")) {
+                        String idxStr = u.substring("ysh://edit-shortcut/".length());
+                        try { showEditHomeShortcutDialog(Integer.parseInt(idxStr)); } catch (Exception ignored) {}
+                        return true;
+                    }
                     if (u.startsWith("http://") || u.startsWith("https://")) {
                         view.loadUrl(u);
                         return true;
@@ -195,6 +247,16 @@ public class MainActivity extends Activity {
                     startActivity(intent);
                 } catch (Exception e) {}
                 return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String u, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, u, favicon);
+                if (progressBar != null && TabManager.currentIndex >= 0 && TabManager.currentIndex < TabManager.tabs.size()
+                        && TabManager.tabs.get(TabManager.currentIndex).webView == view) {
+                    progressBar.setVisibility(View.VISIBLE);
+                    progressBar.setProgress(5);
+                }
             }
 
             @Override
@@ -224,6 +286,13 @@ public class MainActivity extends Activity {
             }
         });
 
+        wv.addJavascriptInterface(new HomeJsBridge(), "YshHome");
+        wv.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                String u = wv.getUrl();
+                return (u == null || u.equals("about:blank"));
+            }
+        });
         wv.loadDataWithBaseURL("about:blank", getHomeHtml(), "text/html", "UTF-8", null);
 
         webViewContainer.addView(wv);
@@ -238,106 +307,126 @@ public class MainActivity extends Activity {
     private String getHomeHtml() {
         StringBuilder cards = new StringBuilder();
         try {
-            BookmarkHelper helper = new BookmarkHelper(this);
-            java.util.List<BookmarkHelper.Item> bookmarks = helper.getAll();
-            helper.close();
-
-            if (bookmarks != null && !bookmarks.isEmpty()) {
-                int count = Math.min(bookmarks.size(), 8);
-                for (int i = 0; i < count; i++) {
-                    BookmarkHelper.Item item = bookmarks.get(i);
-                    String title = item.title != null && !item.title.isEmpty() ? item.title : item.url;
-                    String host = "";
-                    try {
-                        java.net.URL u2 = new java.net.URL(item.url);
-                        host = u2.getHost();
-                    } catch (Exception e) {}
-                    String favicon = "https://favicon.im/" + host;
-                    cards.append("<a class='card' href='").append(item.url).append("'>");
-                    cards.append("<img class='favicon' src='").append(favicon).append("'/>");
-                    cards.append("<span class='name'>").append(escapeHtml(title)).append("</span>");
-                    cards.append("</a>");
-                }
-            } else {
-                cards.append(homeCard("https://www.baidu.com", "https://www.baidu.com", "百度"));
-                cards.append(homeCard("https://www.bilibili.com", "https://www.bilibili.com", "哔哩哔哩"));
-                cards.append(homeCard("https://www.zhihu.com", "https://www.zhihu.com", "知乎"));
-                cards.append(homeCard("https://github.com", "https://github.com", "GitHub"));
+            java.util.List<HomeShortcutStore.Item> shortcuts = HomeShortcutStore.get(this);
+            int count = Math.min(shortcuts.size(), 20);
+            for (int i = 0; i < count; i++) {
+                HomeShortcutStore.Item item = shortcuts.get(i);
+                String title = item.title != null && !item.title.isEmpty() ? item.title : item.url;
+                String host = "";
+                try {
+                    java.net.URL u2 = new java.net.URL(item.url);
+                    host = u2.getHost();
+                } catch (Exception e) {}
+                String favicon = "https://favicon.im/" + host;
+                cards.append("<a class='card' data-index='").append(i).append("' href='").append(escapeHtml(item.url)).append("'>");
+                cards.append("<img class='favicon' src='").append(favicon).append("'/>");
+                cards.append("<span class='name'>").append(escapeHtml(title)).append("</span>");
+                cards.append("</a>");
             }
         } catch (Exception e) {
-            cards.append(homeCard("https://www.baidu.com", "https://www.baidu.com", "百度"));
+            cards.append(homeCard("https://www.bilibili.com", "哔哩哔哩", 0));
+            cards.append(homeCard("https://github.com", "GitHub", 1));
         }
 
         return "<!DOCTYPE html>"
             + "<html><head>"
             + "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             + "<style>"
-            + "* { box-sizing: border-box; margin: 0; padding: 0; }"
+            + "* { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select:none; user-select:none; }"
             + "body {"
-            + "  font-family: -apple-system, 'Roboto', 'Segoe UI', sans-serif;"
-            + "  background: linear-gradient(180deg, #121212 0%, #1a1a2e 100%);"
-            + "  color: #E0E0E0; min-height: 100vh;"
+            + "  font-family: 'Roboto','Noto Sans',sans-serif;"
+            + "  background: #141218;"
+            + "  color: #E6E1E5; min-height: 100vh;"
             + "  display: flex; flex-direction: column; align-items: center;"
-            + "  padding: 40px 20px;"
+            + "  padding: 52px 20px 24px; overflow-x:hidden; position:relative;"
             + "}"
+            + ".bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}"
+            + ".blob{position:absolute;border-radius:999px;filter:blur(10px);opacity:.55;animation:float 8s ease-in-out infinite;}"
+            + ".b1{width:220px;height:220px;left:-40px;top:40px;background:radial-gradient(circle at 30% 30%,#7C5CFF,#4F378B);}"
+            + ".b2{width:180px;height:180px;right:-30px;top:120px;background:radial-gradient(circle at 30% 30%,#A8C8FF,#3B5A9A);animation-delay:-2s;}"
+            + ".b3{width:160px;height:160px;left:35%;bottom:90px;background:radial-gradient(circle at 30% 30%,#E8DEF8,#6750A4);animation-delay:-4s;opacity:.35;}"
+            + "@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}"
+            + ".content{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;}"
             + ".logo {"
-            + "  width: 80px; height: 80px; border-radius: 20px;"
-            + "  background: linear-gradient(135deg, #BB86FC 0%, #03DAC6 100%);"
+            + "  width: 88px; height: 88px; border-radius: 30px;"
+            + "  background: linear-gradient(145deg,#D0BCFF 0%,#7E6BB3 45%,#A8C8FF 100%);"
             + "  display: flex; align-items: center; justify-content: center;"
-            + "  font-size: 40px; font-weight: bold; color: #000;"
-            + "  box-shadow: 0 8px 32px rgba(187, 134, 252, 0.3);"
-            + "  margin-bottom: 24px;"
+            + "  font-size: 42px; font-weight: 600; color: #1C1132;"
+            + "  box-shadow: 0 10px 30px rgba(208,188,255,0.35), 0 2px 6px rgba(0,0,0,0.3);"
+            + "  margin-bottom: 20px; animation:pop .5s cubic-bezier(.2,1.2,.4,1) both;"
             + "}"
-            + "h1 {"
-            + "  font-size: 32px; font-weight: 300; letter-spacing: 2px;"
-            + "  background: linear-gradient(90deg, #BB86FC, #03DAC6);"
-            + "  -webkit-background-clip: text; -webkit-text-fill-color: transparent;"
-            + "  background-clip: text; margin-bottom: 8px;"
-            + "}"
-            + ".subtitle {"
-            + "  color: #888; font-size: 14px; margin-bottom: 40px; letter-spacing: 1px;"
-            + "}"
-            + ".shortcuts {"
-            + "  display: grid; grid-template-columns: repeat(4, 1fr);"
-            + "  gap: 12px; width: 100%; max-width: 480px;"
-            + "}"
+            + "@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}"
+            + "h1 { font-size: 36px; font-weight: 500; color:#F5EFF7; margin-bottom: 8px; letter-spacing:0.2px; }"
+            + ".subtitle { color: #CAC4D0; font-size: 14px; margin-bottom: 8px; }"
+            + ".hint { color: #A69DB2; font-size: 12px; margin-bottom: 26px; padding:8px 14px; background:rgba(79,55,139,.28); border:1px solid rgba(208,188,255,.2); border-radius:999px; }"
+            + ".shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; max-width: 480px; }"
             + ".card {"
-            + "  background: rgba(30, 30, 30, 0.8); border-radius: 16px;"
-            + "  padding: 12px 8px; text-decoration: none; color: #E0E0E0;"
-            + "  transition: all 0.15s; border: 1px solid rgba(255, 255, 255, 0.05);"
-            + "  display: flex; flex-direction: column; align-items: center; gap: 6px;"
-            + "  min-height: 80px; -webkit-tap-highlight-color: transparent;"
+            + "  background: linear-gradient(180deg, rgba(54,52,59,.96), rgba(43,41,48,.96)); border-radius: 24px;"
+            + "  padding: 14px 8px; text-decoration: none; color: #E6E1E5;"
+            + "  transition: transform 0.15s, background 0.15s, box-shadow .15s; border: 1px solid rgba(208,188,255,0.12);"
+            + "  display: flex; flex-direction: column; align-items: center; gap: 8px;"
+            + "  min-height: 92px; -webkit-tap-highlight-color: transparent; position:relative;"
+            + "  box-shadow: 0 2px 10px rgba(0,0,0,.18);"
             + "}"
-            + ".card:active {"
-            + "  background: rgba(187, 134, 252, 0.35) !important;"
-            + "  border-color: #BB86FC !important;"
-            + "  transform: scale(0.92);"
-            + "}"
-            + ".favicon {"
-            + "  width: 32px; height: 32px; border-radius: 6px; object-fit: contain;"
-            + "}"
-            + ".name {"
-            + "  font-size: 11px; text-align: center;"
-            + "  white-space: nowrap; overflow: hidden;"
-            + "  text-overflow: ellipsis; max-width: 100%; padding: 0 2px;"
-            + "}"
-            + ".footer {"
-            + "  margin-top: auto; padding-top: 40px; font-size: 12px; color: #555;"
-            + "}"
+            + ".card.dragging { opacity:0.35; transform: scale(0.94); }"
+            + ".card.over { border-color:#D0BCFF; background: linear-gradient(180deg,#4A4458,#3E384B); box-shadow:0 0 0 2px rgba(208,188,255,.25); }"
+            + ".card:active { transform:scale(.96); background:#3A3642; }"
+            + ".favicon { width: 34px; height: 34px; border-radius: 12px; object-fit: contain; pointer-events:none; background:#49454F; padding:4px; box-shadow:0 1px 4px rgba(0,0,0,.2); }"
+            + ".name { font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 2px; pointer-events:none; color:#E6E1E5; }"
+            + ".add-card { border:1px dashed rgba(208,188,255,.55); color:#D0BCFF; justify-content:center; font-size:26px; background:rgba(79,55,139,.18); }"
+            + ".add-card span { font-size:12px; margin-top:4px; color:#D0BCFF; }"
+            + ".footer { margin-top: auto; padding-top: 40px; font-size: 12px; color: #938F99; }"
             + "</style></head><body>"
+            + "<div class='bg'><div class='blob b1'></div><div class='blob b2'></div><div class='blob b3'></div></div>"
+            + "<div class='content'>"
             + "<div class='logo'>Y</div>"
             + "<h1>YSH 浏览器</h1>"
             + "<p class='subtitle'>极致轻量 · Material 风格</p>"
-            + "<div class='shortcuts'>" + cards.toString() + "</div>"
+            + "<p class='hint'>长按编辑，按住拖动可排序</p>"
+            + "<div class='shortcuts' id='grid'>" + cards.toString()
+            + "<a class='card add-card' id='addCard' href='javascript:void(0)'>+<span>添加</span></a>"
+            + "</div>"
             + "<p class='footer'>© YSH Browser</p>"
+            + "</div>"
+            + "<script>"
+            + "(function(){"
+            + "var grid=document.getElementById('grid');"
+            + "var add=document.getElementById('addCard');"
+            + "var pressTimer=null, dragging=false, pressMoved=false, startX=0,startY=0, dragEl=null, longPressed=false, suppressClick=false;"
+            + "function cards(){return Array.prototype.slice.call(grid.querySelectorAll('.card[data-index]'));}"
+            + "function clearTimer(){ if(pressTimer){clearTimeout(pressTimer);pressTimer=null;} }"
+            + "function onPressStart(el,e){ longPressed=false; pressMoved=false; dragging=false; suppressClick=false; dragEl=el; var t=e.touches?e.touches[0]:e; startX=t.clientX; startY=t.clientY;"
+            + "  clearTimer();"
+            + "  pressTimer=setTimeout(function(){ if(pressMoved||dragging) return; longPressed=true; suppressClick=true; var idx=parseInt(dragEl.getAttribute('data-index'),10); if(window.YshHome){window.YshHome.edit(idx);} },500);"
+            + "}"
+            + "function onPressMove(e){ if(!dragEl) return; var t=e.touches?e.touches[0]:e; var dx=Math.abs(t.clientX-startX), dy=Math.abs(t.clientY-startY);"
+            + "  if(dx>8||dy>8){ pressMoved=true; if(!dragging){ clearTimer(); dragging=true; suppressClick=true; dragEl.classList.add('dragging'); } }"
+            + "  if(dragging){ e.preventDefault(); var el=document.elementFromPoint(t.clientX,t.clientY); var card=el?el.closest('.card[data-index]'):null; cards().forEach(function(c){c.classList.remove('over');}); if(card && card!==dragEl){ card.classList.add('over'); var rect=card.getBoundingClientRect(); var after=(t.clientY-rect.top) > rect.height/2; if(after){ grid.insertBefore(dragEl, card.nextSibling); } else { grid.insertBefore(dragEl, card); } } }"
+            + "}"
+            + "function finishDrag(){ if(dragging && dragEl){ dragEl.classList.remove('dragging'); cards().forEach(function(c){c.classList.remove('over');}); var order=cards().map(function(c){return parseInt(c.getAttribute('data-index'),10);}); if(window.YshHome){window.YshHome.saveOrder(JSON.stringify(order));} } clearTimer(); dragging=false; dragEl=null; longPressed=false; pressMoved=false; setTimeout(function(){suppressClick=false;},300); }"
+            + "cards().forEach(function(el){"
+            + "  el.addEventListener('touchstart',function(e){ onPressStart(el,e); },{passive:true});"
+            + "  el.addEventListener('touchmove',onPressMove,{passive:false});"
+            + "  el.addEventListener('touchend',function(e){ if(dragging){ e.preventDefault(); finishDrag(); } else { clearTimer(); if(longPressed){ e.preventDefault(); } setTimeout(function(){suppressClick=false;},300); } },{passive:false});"
+            + "  el.addEventListener('touchcancel',function(){ clearTimer(); if(dragEl) dragEl.classList.remove('dragging'); cards().forEach(function(c){c.classList.remove('over');}); dragging=false; dragEl=null; longPressed=false; pressMoved=false; },{passive:true});"
+            + "  el.addEventListener('click',function(e){ if(suppressClick||longPressed||dragging){ e.preventDefault(); e.stopPropagation(); } },true);"
+            + "  el.addEventListener('contextmenu',function(e){ e.preventDefault(); });"
+            + "});"
+            + "if(add){ add.addEventListener('click',function(e){ e.preventDefault(); if(window.YshHome){window.YshHome.addShortcut();} }); }"
+            + "})();"
+            + "</script>"
             + "</body></html>";
     }
 
-    private String homeCard(String url, String host, String title) {
+    private String homeCard(String url, String title, int index) {
+        String host = "";
+        try {
+            host = new java.net.URL(url).getHost();
+        } catch (Exception e) {}
         String favicon = "https://favicon.im/" + host;
-        return "<a class='card' href='" + url + "'>"
+        return "<a class='card' data-index='" + index + "' href='" + escapeHtml(url) + "'>"
              + "<img class='favicon' src='" + favicon + "'/>"
-             + "<span class='name'>" + title + "</span>"
+             + "<span class='name'>" + escapeHtml(title) + "</span>"
              + "</a>";
     }
 
@@ -348,6 +437,206 @@ public class MainActivity extends Activity {
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
                 .replace("'", "&#39;");
+    }
+
+    private void showEditHomeShortcutsDialog() {
+        showAddHomeShortcutDialog();
+    }
+
+    private android.widget.EditText makeM3Input(String hint, String value) {
+        android.widget.EditText et = new android.widget.EditText(this);
+        et.setHint(hint);
+        et.setText(value == null ? "" : value);
+        et.setTextColor(0xFFE6E1E5);
+        et.setHintTextColor(0xFF938F99);
+        et.setBackgroundResource(R.drawable.input_bg_m3);
+        int p = dp(14);
+        et.setPadding(p, p, p, p);
+        et.setTextSize(15f);
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(10);
+        et.setLayoutParams(lp);
+        return et;
+    }
+
+    private int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void styleM3Dialog(android.app.AlertDialog dialog) {
+        try {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(R.drawable.dialog_bg_m3);
+            }
+            int accent = 0xFFD0BCFF;
+            int danger = 0xFFF2B8B5;
+            if (dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE) != null)
+                dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(accent);
+            if (dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE) != null)
+                dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(0xFFCAC4D0);
+            if (dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL) != null)
+                dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setTextColor(danger);
+        } catch (Exception ignored) {}
+    }
+
+    private void showAddHomeShortcutDialog() {
+        try {
+            android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int pad = dp(20);
+            box.setPadding(pad, dp(12), pad, dp(4));
+
+            android.widget.TextView sub = new android.widget.TextView(this);
+            sub.setText("添加到主页的快捷入口");
+            sub.setTextColor(0xFFCAC4D0);
+            sub.setTextSize(13f);
+            box.addView(sub);
+
+            final android.widget.EditText titleInput = makeM3Input("名称", "");
+            final android.widget.EditText urlInput = makeM3Input("网址 (https://...)", "");
+            box.addView(titleInput);
+            box.addView(urlInput);
+
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this);
+            b.setTitle("添加快捷方式");
+            b.setView(box);
+            b.setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                @Override public void onClick(android.content.DialogInterface dialog, int which) {
+                    String title = titleInput.getText().toString().trim();
+                    String url = urlInput.getText().toString().trim();
+                    if (url.isEmpty()) return;
+                    if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+                    if (title.isEmpty()) title = url;
+                    java.util.List<HomeShortcutStore.Item> list = HomeShortcutStore.get(MainActivity.this);
+                    list.add(new HomeShortcutStore.Item(title, url));
+                    HomeShortcutStore.save(MainActivity.this, list);
+                    reloadHomeIfVisible();
+                }
+            });
+            b.setNegativeButton("取消", null);
+            final android.app.AlertDialog dialog = b.create();
+            dialog.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
+                @Override public void onShow(android.content.DialogInterface d) { styleM3Dialog(dialog); }
+            });
+            dialog.show();
+        } catch (Exception e) {}
+    }
+
+    private void showEditHomeShortcutDialog(final int index) {
+        try {
+            final java.util.List<HomeShortcutStore.Item> list = HomeShortcutStore.get(this);
+            if (index < 0 || index >= list.size()) return;
+            final HomeShortcutStore.Item current = list.get(index);
+
+            android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int pad = dp(20);
+            box.setPadding(pad, dp(12), pad, dp(4));
+
+            android.widget.TextView sub = new android.widget.TextView(this);
+            sub.setText("长按主页图标也可拖动排序");
+            sub.setTextColor(0xFFCAC4D0);
+            sub.setTextSize(13f);
+            box.addView(sub);
+
+            final android.widget.EditText titleInput = makeM3Input("名称", current.title);
+            final android.widget.EditText urlInput = makeM3Input("网址 (https://...)", current.url);
+            box.addView(titleInput);
+            box.addView(urlInput);
+
+            android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this);
+            b.setTitle("编辑快捷方式");
+            b.setView(box);
+            b.setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                @Override public void onClick(android.content.DialogInterface dialog, int which) {
+                    String title = titleInput.getText().toString().trim();
+                    String url = urlInput.getText().toString().trim();
+                    if (url.isEmpty()) return;
+                    if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+                    if (title.isEmpty()) title = url;
+                    java.util.List<HomeShortcutStore.Item> l = HomeShortcutStore.get(MainActivity.this);
+                    if (index >= 0 && index < l.size()) {
+                        l.get(index).title = title;
+                        l.get(index).url = url;
+                        HomeShortcutStore.save(MainActivity.this, l);
+                        reloadHomeIfVisible();
+                    }
+                }
+            });
+            b.setNeutralButton("删除", new android.content.DialogInterface.OnClickListener() {
+                @Override public void onClick(android.content.DialogInterface dialog, int which) {
+                    java.util.List<HomeShortcutStore.Item> l = HomeShortcutStore.get(MainActivity.this);
+                    if (index >= 0 && index < l.size()) {
+                        l.remove(index);
+                        HomeShortcutStore.save(MainActivity.this, l);
+                        reloadHomeIfVisible();
+                    }
+                }
+            });
+            b.setNegativeButton("取消", null);
+            final android.app.AlertDialog dialog = b.create();
+            dialog.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
+                @Override public void onShow(android.content.DialogInterface d) { styleM3Dialog(dialog); }
+            });
+            dialog.show();
+        } catch (Exception e) {}
+    }
+
+    private void reloadHomeIfVisible() {
+        try {
+            WebView wv = getCurrentWebView();
+            if (wv == null) return;
+            String u = wv.getUrl();
+            if (u == null || u.equals("about:blank")) {
+                wv.loadDataWithBaseURL("about:blank", getHomeHtml(), "text/html", "UTF-8", null);
+            }
+        } catch (Exception e) {}
+    }
+
+    private class HomeJsBridge {
+        @android.webkit.JavascriptInterface
+        public void edit(final int index) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { showEditHomeShortcutDialog(index); }
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public void addShortcut() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { showAddHomeShortcutDialog(); }
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public void saveOrder(final String json) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        org.json.JSONArray arr = new org.json.JSONArray(json);
+                        java.util.List<HomeShortcutStore.Item> old = HomeShortcutStore.get(MainActivity.this);
+                        java.util.List<HomeShortcutStore.Item> reordered = new java.util.ArrayList<>();
+                        boolean[] used = new boolean[old.size()];
+                        for (int i = 0; i < arr.length(); i++) {
+                            int idx = arr.getInt(i);
+                            if (idx >= 0 && idx < old.size() && !used[idx]) {
+                                reordered.add(old.get(idx));
+                                used[idx] = true;
+                            }
+                        }
+                        for (int i = 0; i < old.size(); i++) {
+                            if (!used[i]) reordered.add(old.get(i));
+                        }
+                        if (!reordered.isEmpty()) {
+                            HomeShortcutStore.save(MainActivity.this, reordered);
+                            reloadHomeIfVisible();
+                        }
+                    } catch (Exception e) {}
+                }
+            });
+        }
     }
 
 
@@ -362,7 +651,7 @@ public class MainActivity extends Activity {
             if (thumbH <= 0) thumbH = 160;
             android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(thumbW, thumbH, android.graphics.Bitmap.Config.ARGB_8888);
             android.graphics.Canvas canvas = new android.graphics.Canvas(bmp);
-            canvas.drawColor(0xFF121212);
+            canvas.drawColor(0xFF141218);
             float scale = (float) thumbW / w;
             canvas.scale(scale, scale);
             wv.draw(canvas);
@@ -394,6 +683,8 @@ public class MainActivity extends Activity {
         TabManager.currentIndex = index;
 
         WebView cur = TabManager.tabs.get(index).webView;
+        cur.setAlpha(0f);
+        cur.animate().alpha(1f).setDuration(180).start();
         String u = cur.getUrl();
         if (u == null || u.equals("about:blank")) {
             urlEditText.setText("");
@@ -429,6 +720,10 @@ public class MainActivity extends Activity {
     private void updateTabButton() {
         try {
             tabButton.setText(String.valueOf(TabManager.tabs.size()));
+            tabButton.animate().cancel();
+            tabButton.setScaleX(1.12f);
+            tabButton.setScaleY(1.12f);
+            tabButton.animate().scaleX(1f).scaleY(1f).setDuration(180).start();
         } catch (Exception e) {}
     }
 
@@ -510,7 +805,7 @@ public class MainActivity extends Activity {
         View cardBookmark = dialog.findViewById(R.id.card_bookmark);
         View cardAddBookmark = dialog.findViewById(R.id.card_add_bookmark);
         View cardHistory = dialog.findViewById(R.id.card_history);
-        View cardManageHistory = dialog.findViewById(R.id.card_manage_history);
+        View cardAbout = dialog.findViewById(R.id.card_about);
         View cardSettings = dialog.findViewById(R.id.card_settings);
         View cardShare = dialog.findViewById(R.id.card_share);
         View cardIncognito = dialog.findViewById(R.id.card_incognito);
@@ -521,7 +816,7 @@ public class MainActivity extends Activity {
         setupCard(dialog, R.id.card_bookmark, R.drawable.ic_bookmark, "书签");
         setupCard(dialog, R.id.card_add_bookmark, R.drawable.ic_add_bookmark, "添加书签");
         setupCard(dialog, R.id.card_history, R.drawable.ic_history, "历史");
-        setupCard(dialog, R.id.card_manage_history, R.drawable.ic_manage_history, "管理历史");
+        setupCard(dialog, R.id.card_about, R.drawable.ic_info, "关于");
         setupCard(dialog, R.id.card_settings, R.drawable.ic_settings, "设置");
         setupCard(dialog, R.id.card_share, R.drawable.ic_share, "分享网页");
         setupCard(dialog, R.id.card_incognito, R.drawable.ic_incognito, incognito ? "关闭无痕" : "无痕模式");
@@ -552,11 +847,11 @@ public class MainActivity extends Activity {
                 }}, 400);
             }
         });
-        if (cardManageHistory != null) cardManageHistory.setOnClickListener(new View.OnClickListener() {
+        if (cardAbout != null) cardAbout.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 v.postDelayed(new Runnable() { @Override public void run() {
                     dialog.dismiss();
-                    startActivity(new Intent(MainActivity.this, HistoryActivity.class));
+                    startActivity(new Intent(MainActivity.this, AboutActivity.class));
                 }}, 400);
             }
         });
@@ -602,6 +897,23 @@ public class MainActivity extends Activity {
         });
 
         dialog.show();
+        try {
+            View root = ((android.view.ViewGroup) dialog.findViewById(android.R.id.content)).getChildAt(0);
+            if (root != null) {
+                root.setTranslationY(180f);
+                root.setAlpha(0.9f);
+                root.animate().translationY(0f).alpha(1f).setDuration(240).setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+            }
+            int[] ids = new int[]{R.id.card_bookmark,R.id.card_add_bookmark,R.id.card_history,R.id.card_about,R.id.card_share,R.id.card_incognito,R.id.card_shortcut,R.id.card_settings};
+            int delay = 40;
+            for (int i = 0; i < ids.length; i++) {
+                final View c = dialog.findViewById(ids[i]);
+                if (c == null) continue;
+                c.setAlpha(0f);
+                c.setTranslationY(30f);
+                c.animate().alpha(1f).translationY(0f).setStartDelay(delay * i).setDuration(220).start();
+            }
+        } catch (Exception ignored) {}
     }
 
     private void setupCard(android.app.Dialog dialog, int rootId, int iconRes, String label) {
@@ -725,6 +1037,7 @@ public class MainActivity extends Activity {
                 String u = wv.getUrl();
                 if (u == null || u.equals("about:blank")) {
                     urlEditText.setText("");
+                    wv.loadDataWithBaseURL("about:blank", getHomeHtml(), "text/html", "UTF-8", null);
                 } else {
                     urlEditText.setText(u);
                 }

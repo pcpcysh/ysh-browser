@@ -8,15 +8,21 @@
     android:layout_margin="0dp"
     android:clickable="true"
     android:focusable="true"
-    android:padding="8dp">
+    android:padding="10dp">
 
-    <ImageView
-        android:id="@+id/menuIcon"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:src="@android:drawable/ic_menu_myplaces"
-        android:tint="#E0E0E0"
-        android:contentDescription="" />
+    <FrameLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/icon_chip_bg">
+        <ImageView
+            android:id="@+id/menuIcon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:src="@android:drawable/ic_menu_myplaces"
+            android:tint="@color/md_primary"
+            android:contentDescription="" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/menuLabel"
@@ -24,7 +30,7 @@
         android:layout_height="wrap_content"
         android:text="书签"
         android:textSize="13sp"
-        android:textColor="#E0E0E0"
+        android:textColor="@color/md_on_surface"
         android:layout_marginTop="8dp" />
 
 </LinearLayout>

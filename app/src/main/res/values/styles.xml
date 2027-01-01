@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#BB86FC</item>
-        <item name="android:colorAccent">#03DAC6</item>
-        <item name="android:windowBackground">#121212</item>
-        <item name="android:textColorPrimary">#E0E0E0</item>
-        <item name="android:textColorSecondary">#888888</item>
-        <item name="android:statusBarColor">#1E1E1E</item>
-        <item name="android:textColorHighlight">#40BB86FC</item>
+        <item name="android:colorPrimary">@color/md_primary</item>
+        <item name="android:colorAccent">@color/md_primary</item>
+        <item name="android:colorControlActivated">@color/md_primary</item>
+        <item name="android:windowBackground">@color/md_background</item>
+        <item name="android:textColorPrimary">@color/md_on_surface</item>
+        <item name="android:textColorSecondary">@color/md_on_surface_variant</item>
+        <item name="android:statusBarColor">@color/md_surface</item>
+        <item name="android:navigationBarColor">@color/md_surface</item>
+        <item name="android:textColorHighlight">#40D0BCFF</item>
     </style>
 
     <style name="MenuDialogAnimation">

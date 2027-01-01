@@ -17,7 +17,7 @@
             android:layout_width="40dp"
             android:layout_height="4dp"
             android:layout_gravity="center_horizontal"
-            android:background="#444444"
+            android:background="@color/md_outline"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="16dp" />
 
@@ -52,19 +52,19 @@
                     android:text="YSH 浏览器"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="#E0E0E0" />
+                    android:textColor="@color/md_on_surface" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="极致轻量 · Material 风格"
+                    android:text="极致轻量 · Material You"
                     android:textSize="12sp"
-                    android:textColor="#888888"
+                    android:textColor="@color/md_on_surface_variant"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 第一行：书签 / 添加书签 / 历史 / 管理历史 -->
+        <!-- 第一行：书签 / 添加书签 / 历史 / 关于 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,27 +96,19 @@
                 android:layout_marginRight="6dp" />
 
             <include
-                android:id="@+id/card_manage_history"
+                android:id="@+id/card_about"
                 layout="@layout/item_menu_card"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <!-- 第二行：设置 / 分享网页 / 无痕 / 添加桌面 -->
+        <!-- 第二行：分享网页 / 无痕 / 添加桌面 / 设置 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginBottom="12dp">
-
-            <include
-                android:id="@+id/card_settings"
-                layout="@layout/item_menu_card"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginRight="6dp" />
 
             <include
                 android:id="@+id/card_share"
@@ -136,6 +128,14 @@
 
             <include
                 android:id="@+id/card_shortcut"
+                layout="@layout/item_menu_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginRight="6dp" />
+
+            <include
+                android:id="@+id/card_settings"
                 layout="@layout/item_menu_card"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -164,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:text="退出"
                 android:textSize="16sp"
-                android:textColor="#CF6679"
+                android:textColor="@color/md_error"
                 android:layout_marginLeft="16dp" />
         </LinearLayout>
 

@@ -28,6 +28,10 @@ public class TabsActivity extends Activity {
         emptyText = findViewById(R.id.emptyTabsText);
         Button closeAll = findViewById(R.id.closeAllTabsButton);
         ImageButton addBtn = findViewById(R.id.addTabButton);
+        ImageButton backBtn = findViewById(R.id.backButton);
+        if (backBtn != null) backBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
 
         adapter = new BaseAdapter() {
             @Override public int getCount() { return TabManager.tabs.size(); }
@@ -71,11 +75,14 @@ public class TabsActivity extends Activity {
                 }
 
                 v.setBackgroundResource(R.drawable.tab_card_bg);
-                v.setAlpha((position == TabManager.currentIndex) ? 1.0f : 0.7f);
 
                 // 点击整张卡片 → 切换标签（系统 RippleDrawable 自动响应）
                 v.setClickable(true);
                 v.setFocusable(true);
+                v.setScaleX(0.96f);
+                v.setScaleY(0.96f);
+                v.setAlpha(0f);
+                v.animate().scaleX(1f).scaleY(1f).alpha(position == TabManager.currentIndex ? 1.0f : 0.82f).setDuration(180).start();
                 v.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
@@ -91,11 +98,15 @@ public class TabsActivity extends Activity {
                 closeBtn.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
-                        Intent result = new Intent();
-                        result.putExtra("action", "close");
-                        result.putExtra("index", position);
-                        setResult(RESULT_OK, result);
-                        finish();
+                        view.animate().scaleX(0.85f).scaleY(0.85f).setDuration(80).withEndAction(new Runnable() {
+                            @Override public void run() {
+                                Intent result = new Intent();
+                                result.putExtra("action", "close");
+                                result.putExtra("index", position);
+                                setResult(RESULT_OK, result);
+                                finish();
+                            }
+                        }).start();
                     }
                 });
 
